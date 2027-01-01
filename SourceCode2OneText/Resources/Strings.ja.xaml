@@ -49,6 +49,10 @@
     <!-- 入出力エラー -->
     <sys:String x:Key="OutputSameAsSource">出力先がスキャン済みの元ファイルと同じです。
 別の出力先を指定してください。</sys:String>
+    <sys:String x:Key="OutputInsideInput">出力先を入力フォルダ内に指定することはできません。
+入力フォルダの外にある出力先を指定してください。</sys:String>
+    <sys:String x:Key="UnsafeOutputLink">出力先がリンクまたは再解析ポイントです。
+安全のため、別の出力先を指定してください。</sys:String>
 
     <!-- ファイル検索メッセージ -->
     <sys:String x:Key="PleaseSpecifyInputFolder">入力フォルダを指定してください。</sys:String>
@@ -78,5 +82,39 @@
     <sys:String x:Key="MergeCanceledMessage">結合処理をキャンセルしました。</sys:String>
     <sys:String x:Key="MergeErrorMessage">ファイルの結合中にエラーが発生しました。</sys:String>
     <sys:String x:Key="OutputLabel">出力先：</sys:String>
+
+
+    <!-- Auto split -->
+    <sys:String x:Key="OutputFolder">出力フォルダ</sys:String>
+    <sys:String x:Key="OutputBaseName">ファイル名（拡張子なし）</sys:String>
+    <sys:String x:Key="SelectOutputFolder">出力フォルダを選択</sys:String>
+    <sys:String x:Key="AutoSplit">自動分割</sys:String>
+    <sys:String x:Key="MaxOutputLines">最大行数</sys:String>
+    <sys:String x:Key="MaxOutputSize">最大サイズ</sys:String>
+    <sys:String x:Key="LinesUnit">行</sys:String>
+    <sys:String x:Key="SplitLimitPerFileHint">分割後の1ファイルあたりの上限（ヘッダー・空行を含む）</sys:String>
+    <sys:String x:Key="OutputNameExample">出力例：</sys:String>
+    <sys:String x:Key="SpecifyOutputFolder">出力フォルダを指定してください。</sys:String>
+    <sys:String x:Key="InvalidOutputName">拡張子を付けず、有効なファイル名を入力してください。</sys:String>
+    <sys:String x:Key="InvalidSplitLimits">最大行数は12～10,000,000行、最大サイズは1～1,048,576 KiBの整数で指定してください。</sys:String>
+    <sys:String x:Key="PlanningSplit">分割計画を作成中...</sys:String>
+    <sys:String x:Key="PublishingSplit">出力ファイルを確定中...</sys:String>
+    <sys:String x:Key="SplitOverwriteConfirm">既存の出力ファイルが{0}件あります。上書き対象：</sys:String>
+    <sys:String x:Key="SplitStaleWarning">出力対象外の既存連番ファイルが{0}件あります。これらは削除されません。</sys:String>
+    <sys:String x:Key="SplitContinueQuestion">処理を続けますか？</sys:String>
+    <sys:String x:Key="SplitOutputCount">生成ファイル数：{0}</sys:String>
+    <sys:String x:Key="SplitBackupRemaining">退避ファイルを削除できませんでした。次のファイルを確認してください：</sys:String>
+    <sys:String x:Key="SplitLineTooLarge" xml:space="preserve">1行の内容と必要なヘッダーが出力上限に収まりません。
+
+対象：{0}
+元の行番号：{1}
+行サイズ：少なくとも {2:N0} バイト
+最大サイズ：{3:N0} バイト
+
+最大サイズを変更するか、対象フォルダを除外してください。行の途中では分割しません。</sys:String>
+    <sys:String x:Key="SplitMetadataTooLarge">ヘッダーやファイル情報が設定された上限に収まりません。最大行数または最大サイズを増やしてください。</sys:String>
+    <sys:String x:Key="SplitLimitChanged">書き込み内容が計画または分割上限と一致しません。再検索してください。</sys:String>
+    <sys:String x:Key="SourceChanged">元ファイルが分割計画作成後に変更された可能性があります。再検索してください。</sys:String>
+    <sys:String x:Key="OutputChanged">出力ファイルが確認後に作成または変更されました。再実行してください。</sys:String>
 
 </ResourceDictionary>

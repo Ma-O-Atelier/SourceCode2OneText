@@ -5,7 +5,7 @@
         /// <summary>
         /// 設定ファイルのバージョン
         /// </summary>
-        public int SettingsVersion { get; set; } = 1;
+        public int SettingsVersion { get; set; } = 2;
 
         /// <summary>
         /// アプリの表示言語（ja / en）
@@ -29,5 +29,10 @@
         /// カンマ区切り
         /// </summary>
         public string CustomExcludedFolders { get; set; } = "";
+
+        public bool AutoSplitEnabled { get; set; } = false;
+        public int MaxOutputLines { get; set; } = OutputOptions.DefaultMaxLines;
+        public int MaxOutputSizeKiB { get; set; } = OutputOptions.DefaultMaxSizeKiB;
+        public string OutputExtension { get; set; } = ".md";
     }
 }

@@ -11,6 +11,7 @@ namespace SourceCode2OneText.Services
             string outputPath,
             string inputFolder,
             string appName,
+            bool overwriteExisting,
             IProgress<int>? progress = null,
             CancellationToken cancellationToken = default)
         {
@@ -37,26 +38,36 @@ namespace SourceCode2OneText.Services
                     "文字コードが判定できていないテキストファイルがあります。");
             }
 
-            string fullOutputPath = Path.GetFullPath(outputPath);
+            cancellationToken.ThrowIfCancellationRequested();
+
+            // UIの事前確認だけに頼らず、書き込み直前にも検証する。
+            string fullOutputPath = OutputPathGuard.Validate(
+                inputFolder, outputPath, sortedFiles);
 
             string outputDirectory =
                 Path.GetDirectoryName(fullOutputPath)
                 ?? throw new InvalidOperationException(
                     "出力先フォルダを取得できません。");
 
-            Directory.CreateDirectory(outputDirectory);
-
+            // 既存の出力先フォルダだけを使用する。
+            // 一時ファイル名は対象ファイル名から独立させる。
             string tempPath = Path.Combine(
                 outputDirectory,
-                $".{Path.GetFileName(outputPath)}.{Guid.NewGuid():N}.tmp");
+                $".SourceCode2OneText.{Guid.NewGuid():N}.tmp");
+
+            bool tempCreated = false;
 
             try
             {
                 Encoding outputEncoding = new UTF8Encoding(false);
 
-                using (var writer = new StreamWriter(
-                    tempPath, false, outputEncoding))
+                // CreateNewで既存ファイルを意図せず切り詰めない。
+                using (var stream = new FileStream(
+                    tempPath, FileMode.CreateNew, FileAccess.Write, FileShare.None))
                 {
+                    tempCreated = true;
+                    using var writer = new StreamWriter(stream, outputEncoding);
+
                     // ヘッダー
                     await writer.WriteLineAsync($"# {appName}");
 
@@ -130,13 +141,18 @@ namespace SourceCode2OneText.Services
 
                 cancellationToken.ThrowIfCancellationRequested();
 
-                // 一時ファイルの作成が完了したら正式な出力先へ移動
-                File.Move(tempPath, fullOutputPath, true);
+                // 結合中にパスが変更されていないか、置き換え直前にも確認する。
+                OutputPathGuard.Validate(inputFolder, fullOutputPath, sortedFiles);
+                cancellationToken.ThrowIfCancellationRequested();
+
+                // 新規出力時は、処理中に別ファイルが作成されても上書きしない。
+                File.Move(tempPath, fullOutputPath, overwriteExisting);
+                tempCreated = false;
             }
             finally
             {
                 // 失敗・キャンセル時に一時ファイルを削除
-                if (File.Exists(tempPath))
+                if (tempCreated && File.Exists(tempPath))
                     File.Delete(tempPath);
             }
         }

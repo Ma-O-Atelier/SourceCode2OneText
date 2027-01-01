@@ -84,6 +84,18 @@ namespace SourceCode2OneText.Services
                         .ToList();
 
                 settings.CustomExcludedFolders ??= "";
+                settings.SettingsVersion = 2;
+
+                if (settings.MaxOutputLines < OutputOptions.MinimumLines ||
+                    settings.MaxOutputLines > OutputOptions.MaximumLines)
+                    settings.MaxOutputLines = OutputOptions.DefaultMaxLines;
+
+                if (settings.MaxOutputSizeKiB < OutputOptions.MinimumSizeKiB ||
+                    settings.MaxOutputSizeKiB > OutputOptions.MaximumSizeKiB)
+                    settings.MaxOutputSizeKiB = OutputOptions.DefaultMaxSizeKiB;
+
+                if (settings.OutputExtension != ".md" && settings.OutputExtension != ".txt")
+                    settings.OutputExtension = ".md";
 
                 return settings;
             }

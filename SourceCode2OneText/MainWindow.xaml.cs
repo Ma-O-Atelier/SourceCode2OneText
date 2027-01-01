@@ -2,6 +2,7 @@
 using SourceCode2OneText.Models;
 using SourceCode2OneText.Services;
 using System.IO;
+using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 
@@ -15,6 +16,7 @@ namespace SourceCode2OneText
         private AppSettings _settings;
 
         private bool _isInitializing = true;
+        private bool _isBusy;
 
         // 検索結果を保持
         private List<ScannedFile> _scannedFiles = new();
@@ -38,10 +40,80 @@ namespace SourceCode2OneText
             // 言語を反映
             _languageService.SetLanguage(_settings.AppLanguage);
 
+            // 検索条件の変更を監視（初期設定の反映後に登録）
+            InputFolderTextBox.TextChanged += (_, _) => InvalidateScanResults();
+            OutputFolderTextBox.TextChanged += (_, _) => InvalidateScanResults();
+            OutputNameTextBox.TextChanged += (_, _) =>
+            {
+                InvalidateScanResults();
+                UpdateOutputPreview();
+            };
+            OutputFormatComboBox.SelectionChanged += (_, _) =>
+            {
+                InvalidateScanResults();
+                UpdateOutputPreview();
+                SaveSettings();
+            };
+            CustomExclusionsTextBox.TextChanged += (_, _) => InvalidateScanResults();
+
             _isInitializing = false;
 
-            StatusTextBlock.Text =
-                _settings.AppLanguage == "ja" ? "準備完了" : "Ready";
+            SetStatus("Ready");
+            UpdateOutputPreview();
+        }
+
+        /// <summary>
+        /// 現在の言語に連動する処理状況を表示する
+        /// </summary>
+        private void SetStatus(string resourceKey)
+        {
+            StatusTextBlock.SetResourceReference(
+                TextBlock.TextProperty, resourceKey);
+        }
+
+        /// <summary>
+        /// 検索結果とその表示をクリアする
+        /// </summary>
+        private void ClearScanResults()
+        {
+            FileListBox.ItemsSource = null;
+            _scannedFiles.Clear();
+
+            FileCountTextBlock.Text = "0";
+            TextFileCountTextBlock.Text = "0";
+            BinaryFileCountTextBlock.Text = "0";
+
+            ProgressBar.Value = 0;
+            StartButton.IsEnabled = false;
+        }
+
+        /// <summary>
+        /// 検索条件を変更した場合に再検索を要求する
+        /// </summary>
+        private void InvalidateScanResults()
+        {
+            if (_isInitializing || _isBusy)
+                return;
+
+            ClearScanResults();
+            SetStatus("ScanBeforeMerge");
+        }
+
+        /// <summary>
+        /// 検索・結合中の条件変更と多重実行を防ぐ。
+        /// キャンセルボタンは結合中のみ使用できる。
+        /// </summary>
+        private void SetWindowBusy(bool isBusy, bool allowCancel = false)
+        {
+            _isBusy = isBusy;
+
+            LanguageComboBox.IsEnabled = !isBusy;
+            InputOutputGroupBox.IsEnabled = !isBusy;
+            FolderExclusionGroupBox.IsEnabled = !isBusy;
+
+            ScanButton.IsEnabled = !isBusy;
+            StartButton.IsEnabled = !isBusy && _scannedFiles.Count > 0;
+            CancelButton.IsEnabled = isBusy && allowCancel;
         }
 
         /// <summary>
@@ -77,6 +149,12 @@ namespace SourceCode2OneText
 
             CustomExclusionsTextBox.Text =
                 _settings.CustomExcludedFolders;
+
+            OutputFormatComboBox.SelectedValue = _settings.OutputExtension;
+            AutoSplitCheckBox.IsChecked = _settings.AutoSplitEnabled;
+            MaxLinesTextBox.Text = _settings.MaxOutputLines.ToString(CultureInfo.InvariantCulture);
+            MaxSizeTextBox.Text = _settings.MaxOutputSizeKiB.ToString(CultureInfo.InvariantCulture);
+            SplitLimitsGrid.IsEnabled = _settings.AutoSplitEnabled;
         }
 
         /// <summary>
@@ -115,6 +193,17 @@ namespace SourceCode2OneText
 
             _settings.CustomExcludedFolders =
                 CustomExclusionsTextBox.Text;
+
+            _settings.AutoSplitEnabled = AutoSplitCheckBox.IsChecked == true;
+            _settings.OutputExtension = OutputFormatComboBox.SelectedValue as string ?? ".md";
+
+            if (int.TryParse(MaxLinesTextBox.Text.Trim(), out int maxLines) &&
+                maxLines >= OutputOptions.MinimumLines && maxLines <= OutputOptions.MaximumLines)
+                _settings.MaxOutputLines = maxLines;
+
+            if (int.TryParse(MaxSizeTextBox.Text.Trim(), out int maxSize) &&
+                maxSize >= OutputOptions.MinimumSizeKiB && maxSize <= OutputOptions.MaximumSizeKiB)
+                _settings.MaxOutputSizeKiB = maxSize;
 
             _settingsService.Save(_settings);
         }
@@ -182,9 +271,9 @@ namespace SourceCode2OneText
 
             // ファイル一覧の表示言語を更新
             UpdateFileDisplayLabels();
+            UpdateOutputPreview();
 
-            StatusTextBlock.Text =
-                Application.Current.FindResource("Ready").ToString()!;
+            // 処理状況は動的リソースによって新しい言語に切り替わる
         }
 
         /// <summary>
@@ -194,9 +283,10 @@ namespace SourceCode2OneText
             object sender,
             RoutedEventArgs e)
         {
-            if (_isInitializing)
+            if (_isInitializing || _isBusy)
                 return;
 
+            InvalidateScanResults();
             SaveSettings();
         }
 
@@ -292,27 +382,106 @@ namespace SourceCode2OneText
         }
 
         /// <summary>
-        /// 出力ファイル選択
+        /// 出力フォルダ選択
         /// </summary>
-        private void BrowseOutputFile_Click(
-            object sender,
-            RoutedEventArgs e)
+        private void BrowseOutputFolder_Click(object sender, RoutedEventArgs e)
         {
-            var dialog = new SaveFileDialog
+            var dialog = new OpenFolderDialog
             {
-                Title = _settings.AppLanguage == "ja"
-                    ? "出力ファイルを指定"
-                    : "Select Output File",
-
-                Filter = "Markdown (*.md)|*.md|Text (*.txt)|*.txt",
-                DefaultExt = ".md",
-                AddExtension = true
+                Title = GetText("SelectOutputFolder")
             };
-
             if (dialog.ShowDialog() == true)
+                OutputFolderTextBox.Text = dialog.FolderName;
+        }
+
+        private string GetText(string key) =>
+            Application.Current.FindResource(key).ToString()!;
+
+        private void Warn(string message)
+        {
+            MessageBox.Show(message, "SourceCode2OneText",
+                MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+
+        private void AutoSplit_Changed(object sender, RoutedEventArgs e)
+        {
+            if (_isInitializing || _isBusy)
+                return;
+
+            SplitLimitsGrid.IsEnabled = AutoSplitCheckBox.IsChecked == true;
+            UpdateOutputPreview();
+            SaveSettings();
+        }
+
+        private void SplitLimits_LostFocus(object sender, RoutedEventArgs e)
+        {
+            if (!_isInitializing)
+                SaveSettings();
+        }
+
+        private void UpdateOutputPreview()
+        {
+            if (_isInitializing)
+                return;
+
+            string name = OutputNameTextBox.Text.Trim();
+            if (name.Length == 0)
+                name = "MyProject";
+            string ext = OutputFormatComboBox.SelectedValue as string ?? ".md";
+            string example = AutoSplitCheckBox.IsChecked == true
+                ? $"{name}_001{ext}, {name}_002{ext}, ..."
+                : name + ext;
+            OutputPreviewTextBlock.Text = $"{GetText("OutputNameExample")} {example}";
+        }
+
+        private bool TryGetOutputOptions(string inputFolder, out OutputOptions options)
+        {
+            options = null!;
+            string directory = OutputFolderTextBox.Text.Trim();
+            string name = OutputNameTextBox.Text.Trim();
+            if (directory.Length == 0)
             {
-                OutputFileTextBox.Text = dialog.FileName;
+                Warn(GetText("SpecifyOutputFolder"));
+                return false;
             }
+            if (!OutputOptions.IsValidBaseName(name))
+            {
+                Warn(GetText("InvalidOutputName"));
+                return false;
+            }
+
+            bool split = AutoSplitCheckBox.IsChecked == true;
+            int lines = OutputOptions.DefaultMaxLines;
+            int size = OutputOptions.DefaultMaxSizeKiB;
+            if (split &&
+                (!int.TryParse(MaxLinesTextBox.Text.Trim(), out lines) ||
+                 lines < OutputOptions.MinimumLines || lines > OutputOptions.MaximumLines ||
+                 !int.TryParse(MaxSizeTextBox.Text.Trim(), out size) ||
+                 size < OutputOptions.MinimumSizeKiB || size > OutputOptions.MaximumSizeKiB))
+            {
+                Warn(GetText("InvalidSplitLimits"));
+                return false;
+            }
+
+            try
+            {
+                directory = OutputPathGuard.ValidateDirectory(inputFolder, directory);
+                string ext = OutputFormatComboBox.SelectedValue as string ?? ".md";
+                if (ext != ".md" && ext != ".txt")
+                    throw new OutputPathException("InvalidOutputPath");
+                options = new OutputOptions(directory, name, ext, split, lines, size);
+                return true;
+            }
+            catch (OutputPathException ex)
+            {
+                Warn(GetText(ex.ResourceKey));
+            }
+            catch (Exception ex)
+            {
+                Warn($"{GetText("InvalidOutputPath")}\n\n{ex.Message}");
+            }
+
+            return false;
         }
 
         /// <summary>
@@ -322,8 +491,11 @@ namespace SourceCode2OneText
             object sender,
             RoutedEventArgs e)
         {
+            if (_isBusy)
+                return;
+
             string inputFolder = InputFolderTextBox.Text.Trim();
-            string outputFile = OutputFileTextBox.Text.Trim();
+            string outputFolder = OutputFolderTextBox.Text.Trim();
 
             // 入力フォルダの確認
             if (string.IsNullOrWhiteSpace(inputFolder))
@@ -350,6 +522,25 @@ namespace SourceCode2OneText
                 return;
             }
 
+            // 出力フォルダが指定済みなら検索前にも安全性を確認する。
+            if (!string.IsNullOrWhiteSpace(outputFolder))
+            {
+                try
+                {
+                    OutputPathGuard.ValidateDirectory(inputFolder, outputFolder);
+                }
+                catch (OutputPathException ex)
+                {
+                    Warn(GetText(ex.ResourceKey));
+                    return;
+                }
+                catch (Exception ex)
+                {
+                    Warn($"{GetText("InvalidOutputPath")}\n\n{ex.Message}");
+                    return;
+                }
+            }
+
             // 除外フォルダ名をまとめる
             var excludedFolders = new List<string>(
                 _settings.SelectedExcludedPresets);
@@ -362,19 +553,10 @@ namespace SourceCode2OneText
 
             excludedFolders.AddRange(customFolders);
 
-            // 表示を初期化
-            FileCountTextBlock.Text = "0";
-            TextFileCountTextBlock.Text = "0";
-            BinaryFileCountTextBlock.Text = "0";
-
-            _scannedFiles.Clear();
-            StartButton.IsEnabled = false;
-
-            FileListBox.ItemsSource = null;
-            ProgressBar.Value = 0;
-
-            StatusTextBlock.Text =
-                Application.Current.FindResource("Scanning").ToString()!;
+            // 表示を初期化し、検索中の条件変更を禁止
+            ClearScanResults();
+            SetWindowBusy(true);
+            SetStatus("Scanning");
 
             try
             {
@@ -387,10 +569,7 @@ namespace SourceCode2OneText
                 {
                     List<ScannedFile> files = scanner.Scan(
                         inputFolder,
-                        excludedFolders,
-                        string.IsNullOrWhiteSpace(outputFile)
-                            ? null
-                            : outputFile);
+                        excludedFolders);
 
                     foreach (ScannedFile file in files)
                     {
@@ -441,13 +620,9 @@ namespace SourceCode2OneText
                 TextFileCountTextBlock.Text = textCount.ToString("N0");
                 BinaryFileCountTextBlock.Text = binaryCount.ToString("N0");
 
-                // 対象ファイルが1件以上あれば出力可能
-                StartButton.IsEnabled = results.Count > 0;
-
+                // 開始ボタンの有効化は finally で行う
                 ProgressBar.Value = 100;
-
-                StatusTextBlock.Text =
-                    Application.Current.FindResource("ScanCompleted").ToString()!;
+                SetStatus("ScanCompleted");
 
                 if (results.Count == 0)
                 {
@@ -461,19 +636,8 @@ namespace SourceCode2OneText
             }
             catch (Exception ex)
             {
-                StatusTextBlock.Text =
-                    Application.Current.FindResource("ScanError").ToString()!;
-
-                FileListBox.ItemsSource = null;
-
-                FileCountTextBlock.Text = "0";
-                TextFileCountTextBlock.Text = "0";
-                BinaryFileCountTextBlock.Text = "0";
-
-                _scannedFiles.Clear();
-                StartButton.IsEnabled = false;
-
-                ProgressBar.Value = 0;
+                ClearScanResults();
+                SetStatus("ScanError");
 
                 string errorMessage =
                     Application.Current.FindResource(
@@ -485,116 +649,37 @@ namespace SourceCode2OneText
                     MessageBoxButton.OK,
                     MessageBoxImage.Error);
             }
+            finally
+            {
+                SetWindowBusy(false);
+            }
         }
 
         /// <summary>
-        /// 結合開始
+        /// 出力先の安全性を確認し、エラーを現在の言語で表示する。
         /// </summary>
-        private async void StartMerge_Click(
-            object sender,
-            RoutedEventArgs e)
+        private bool TryValidateOutputPath(
+            string inputFolder, string outputFile, out string fullOutputPath,
+            IEnumerable<ScannedFile>? scannedFiles = null)
         {
+            fullOutputPath = "";
+
             string GetText(string key) =>
                 Application.Current.FindResource(key).ToString()!;
 
-            string inputFolder = InputFolderTextBox.Text.Trim();
-            string outputFile = OutputFileTextBox.Text.Trim();
-
-            // 入力フォルダ確認
-            if (string.IsNullOrWhiteSpace(inputFolder) ||
-                !Directory.Exists(inputFolder))
-            {
-                MessageBox.Show(
-                    GetText("InvalidInputFolder"),
-                    "SourceCode2OneText",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Warning);
-
-                return;
-            }
-
-            // 出力ファイル確認
-            if (string.IsNullOrWhiteSpace(outputFile))
-            {
-                MessageBox.Show(
-                    GetText("SpecifyOutputFile"),
-                    "SourceCode2OneText",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Warning);
-
-                return;
-            }
-
-            // 検索結果確認
-            if (_scannedFiles.Count == 0)
-            {
-                MessageBox.Show(
-                    GetText("ScanBeforeMerge"),
-                    "SourceCode2OneText",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Warning);
-
-                return;
-            }
-
-            string fullOutputPath;
-
             try
             {
-                // 出力パスを正規化
-                fullOutputPath = Path.GetFullPath(outputFile);
-
-                // 検索対象の除外フォルダ名を取得
-                var excludedFolders = new List<string>(
-                    _settings.SelectedExcludedPresets);
-
-                var customFolders = CustomExclusionsTextBox.Text
-                    .Split(
-                        ',',
-                        StringSplitOptions.RemoveEmptyEntries |
-                        StringSplitOptions.TrimEntries);
-
-                excludedFolders.AddRange(customFolders);
-
-                // 出力ファイルを除外せずに、元ファイルのパスを確認する
-                var scanner = new FileScanner();
-
-                List<ScannedFile> sourceFiles = scanner.Scan(
-                    inputFolder,
-                    excludedFolders);
-
-                bool isSourceFile = sourceFiles.Any(file =>
-                    string.Equals(
-                        file.FullPath,
-                        fullOutputPath,
-                        StringComparison.OrdinalIgnoreCase));
-
-                if (isSourceFile)
-                {
-                    MessageBox.Show(
-                        GetText("OutputSameAsSource"),
-                        "SourceCode2OneText",
-                        MessageBoxButton.OK,
-                        MessageBoxImage.Warning);
-
-                    return;
-                }
-
-                // 出力先フォルダ確認
-                string? outputDirectory =
-                    Path.GetDirectoryName(fullOutputPath);
-
-                if (string.IsNullOrWhiteSpace(outputDirectory) ||
-                    !Directory.Exists(outputDirectory))
-                {
-                    MessageBox.Show(
-                        GetText("OutputFolderNotExist"),
-                        "SourceCode2OneText",
-                        MessageBoxButton.OK,
-                        MessageBoxImage.Warning);
-
-                    return;
-                }
+                fullOutputPath = OutputPathGuard.Validate(
+                    inputFolder, outputFile, scannedFiles);
+                return true;
+            }
+            catch (OutputPathException ex)
+            {
+                MessageBox.Show(
+                    GetText(ex.ResourceKey),
+                    "SourceCode2OneText",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
             }
             catch (Exception ex)
             {
@@ -603,113 +688,208 @@ namespace SourceCode2OneText
                     "SourceCode2OneText",
                     MessageBoxButton.OK,
                     MessageBoxImage.Warning);
+            }
 
+            return false;
+        }
+
+        /// <summary>
+        /// 結合開始
+        /// </summary>
+        private async void StartMerge_Click(object sender, RoutedEventArgs e)
+        {
+            if (_isBusy)
+                return;
+
+            string inputFolder = InputFolderTextBox.Text.Trim();
+            if (string.IsNullOrWhiteSpace(inputFolder) || !Directory.Exists(inputFolder))
+            {
+                Warn(GetText("InvalidInputFolder"));
                 return;
             }
 
-            // 文字コード判定不能ファイルの確認
+            if (_scannedFiles.Count == 0)
+            {
+                Warn(GetText("ScanBeforeMerge"));
+                return;
+            }
+
+            if (!TryGetOutputOptions(inputFolder, out OutputOptions options))
+                return;
+
             ScannedFile? unknownEncodingFile = _scannedFiles.FirstOrDefault(
-                file =>
-                    file.ContentType == FileContentType.Text &&
-                    file.TextEncoding == null);
+                file => file.ContentType == FileContentType.Text && file.TextEncoding == null);
 
             if (unknownEncodingFile != null)
             {
-                MessageBox.Show(
-                    $"{GetText("UnknownEncodingFile")}\n\n" +
-                    $"{unknownEncodingFile.RelativePath}\n\n" +
-                    GetText("OperationCanceledMessage"),
-                    "SourceCode2OneText",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Warning);
-
+                Warn($"{GetText("UnknownEncodingFile")}\n\n{unknownEncodingFile.RelativePath}\n\n" +
+                    GetText("OperationCanceledMessage"));
                 return;
             }
 
-            // 既存ファイルの上書き確認
-            if (File.Exists(fullOutputPath))
+            // 分割OFFは従来どおりの書き込み処理を使用。
+            string fullOutputPath = "";
+            bool overwriteExisting = false;
+            if (!options.AutoSplit)
             {
-                MessageBoxResult result = MessageBox.Show(
-                    GetText("OverwriteConfirm"),
-                    "SourceCode2OneText",
-                    MessageBoxButton.YesNo,
-                    MessageBoxImage.Warning);
-
-                if (result != MessageBoxResult.Yes)
-                {
+                if (!TryValidateOutputPath(inputFolder, options.GetPath(), out fullOutputPath, _scannedFiles))
                     return;
-                }
+                overwriteExisting = File.Exists(fullOutputPath);
+                if (overwriteExisting &&
+                    MessageBox.Show(GetText("OverwriteConfirm"), "SourceCode2OneText",
+                        MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
+                    return;
             }
 
+            List<ScannedFile> filesToMerge = _scannedFiles.ToList();
             var cts = new CancellationTokenSource();
             _mergeCts = cts;
 
-            ScanButton.IsEnabled = false;
-            StartButton.IsEnabled = false;
-            CancelButton.IsEnabled = true;
-
+            SetWindowBusy(true, allowCancel: true);
             ProgressBar.Value = 0;
-            StatusTextBlock.Text = GetText("Merging");
+            SetStatus(options.AutoSplit ? "PlanningSplit" : "Merging");
 
             try
             {
+                SaveSettings();
                 var progress = new Progress<int>(value =>
                 {
                     ProgressBar.Value = value;
                 });
 
-                var mergeService = new FileMergeService();
+                string resultText;
+                List<string> remainingBackups = [];
+                if (options.AutoSplit)
+                {
+                    var splitService = new SplitMergeService();
+                    SplitMergePlan plan = await Task.Run(() =>
+                        splitService.PlanAsync(filesToMerge, inputFolder, options,
+                            "SourceCode2OneText", progress, cts.Token));
+                    cts.Token.ThrowIfCancellationRequested();
 
-                await Task.Run(() =>
-                    mergeService.MergeAsync(
-                        _scannedFiles,
-                        fullOutputPath,
-                        inputFolder,
-                        "SourceCode2OneText",
-                        progress,
-                        cts.Token));
+                    // 計画から正確な衝突ファイル一覧を作る。
+                    var approved = new Dictionary<string, FileStamp>(StringComparer.OrdinalIgnoreCase);
+                    foreach (PlannedOutput part in plan.Outputs)
+                    {
+                        if (File.Exists(part.Path))
+                            approved[part.Path] = FileStamp.Read(part.Path);
+                    }
+
+                    var plannedPaths = new HashSet<string>(
+                        plan.Outputs.Select(part => part.Path), StringComparer.OrdinalIgnoreCase);
+                    List<string> stale = Directory.EnumerateFiles(options.DirectoryPath)
+                        .Where(path => IsPreviousPart(path, options) && !plannedPaths.Contains(path))
+                        .ToList();
+
+                    if (approved.Count > 0 || stale.Count > 0)
+                    {
+                        var message = new List<string>();
+                        if (approved.Count > 0)
+                            message.Add(string.Format(GetText("SplitOverwriteConfirm"), approved.Count) +
+                                "\n" + DescribeNames(approved.Keys));
+                        if (stale.Count > 0)
+                            message.Add(string.Format(GetText("SplitStaleWarning"), stale.Count) +
+                                "\n" + DescribeNames(stale));
+                        message.Add(GetText("SplitContinueQuestion"));
+
+                        if (MessageBox.Show(string.Join("\n\n", message), "SourceCode2OneText",
+                            MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
+                        {
+                            SetStatus("MergeCanceled");
+                            ProgressBar.Value = 0;
+                            return;
+                        }
+                    }
+
+                    cts.Token.ThrowIfCancellationRequested();
+                    SetStatus("Merging");
+                    using PreparedSplitExport prepared = await Task.Run(() =>
+                        splitService.StageAsync(plan, progress, cts.Token));
+                    cts.Token.ThrowIfCancellationRequested();
+
+                    // 複数ファイルの公開途中にキャンセルして不完全な組を残さない。
+                    CancelButton.IsEnabled = false;
+                    SetStatus("PublishingSplit");
+                    remainingBackups = await Task.Run(() => prepared.Publish(approved));
+
+                    resultText = $"{GetText("OutputLabel")}\n{options.DirectoryPath}\n" +
+                        string.Format(GetText("SplitOutputCount"), plan.Outputs.Count) + "\n" +
+                        DescribeNames(plannedPaths);
+                }
+                else
+                {
+                    var mergeService = new FileMergeService();
+                    await Task.Run(() => mergeService.MergeAsync(
+                        filesToMerge, fullOutputPath, inputFolder, "SourceCode2OneText",
+                        overwriteExisting, progress, cts.Token));
+                    resultText = $"{GetText("OutputLabel")}\n{fullOutputPath}";
+                }
 
                 ProgressBar.Value = 100;
-                StatusTextBlock.Text = GetText("MergeCompleted");
+                SetStatus("MergeCompleted");
+                if (remainingBackups.Count > 0)
+                    resultText += "\n\n" + GetText("SplitBackupRemaining") + "\n" +
+                        string.Join("\n", remainingBackups);
 
-                MessageBox.Show(
-                    $"{GetText("MergeSuccessMessage")}\n\n" +
-                    $"{GetText("OutputLabel")}\n{fullOutputPath}",
-                    "SourceCode2OneText",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Information);
+                MessageBox.Show($"{GetText("MergeSuccessMessage")}\n\n{resultText}",
+                    "SourceCode2OneText", MessageBoxButton.OK,
+                    remainingBackups.Count > 0 ? MessageBoxImage.Warning : MessageBoxImage.Information);
             }
             catch (OperationCanceledException)
             {
-                StatusTextBlock.Text = GetText("MergeCanceled");
+                SetStatus("MergeCanceled");
                 ProgressBar.Value = 0;
-
-                MessageBox.Show(
-                    GetText("MergeCanceledMessage"),
-                    "SourceCode2OneText",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Information);
+                MessageBox.Show(GetText("MergeCanceledMessage"), "SourceCode2OneText",
+                    MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+            catch (SplitLineLimitException ex)
+            {
+                SetStatus("MergeError");
+                ProgressBar.Value = 0;
+                Warn(string.Format(GetText("SplitLineTooLarge"),
+                    ex.RelativePath, ex.SourceLine, ex.LineBytes, ex.MaxBytes));
+            }
+            catch (OutputPathException ex)
+            {
+                SetStatus("MergeError");
+                ProgressBar.Value = 0;
+                Warn(GetText(ex.ResourceKey));
             }
             catch (Exception ex)
             {
-                StatusTextBlock.Text = GetText("MergeError");
+                SetStatus("MergeError");
                 ProgressBar.Value = 0;
-
-                MessageBox.Show(
-                    $"{GetText("MergeErrorMessage")}\n\n{ex.Message}",
-                    "SourceCode2OneText",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Error);
+                MessageBox.Show($"{GetText("MergeErrorMessage")}\n\n{ex.Message}",
+                    "SourceCode2OneText", MessageBoxButton.OK, MessageBoxImage.Error);
             }
             finally
             {
                 cts.Dispose();
                 _mergeCts = null;
-
-                ScanButton.IsEnabled = true;
-                StartButton.IsEnabled = _scannedFiles.Count > 0;
-                CancelButton.IsEnabled = false;
+                SetWindowBusy(false);
             }
+        }
+
+        private static bool IsPreviousPart(string path, OutputOptions options)
+        {
+            string name = Path.GetFileName(path);
+            string prefix = options.BaseName + "_";
+            if (!name.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) ||
+                !name.EndsWith(options.Extension, StringComparison.OrdinalIgnoreCase))
+                return false;
+
+            int length = name.Length - prefix.Length - options.Extension.Length;
+            if (length < 3)
+                return false;
+            string number = name.Substring(prefix.Length, length);
+            return number.All(c => c >= '0' && c <= '9');
+        }
+
+        private static string DescribeNames(IEnumerable<string> paths)
+        {
+            var names = paths.Select(path => Path.GetFileName(path))
+                .OrderBy(name => name, StringComparer.OrdinalIgnoreCase).ToList();
+            return string.Join("\n", names.Take(10)) + (names.Count > 10 ? "\n..." : "");
         }
 
         /// <summary>
@@ -719,12 +899,14 @@ namespace SourceCode2OneText
             object sender,
             RoutedEventArgs e)
         {
-            _mergeCts?.Cancel();
+            if (_mergeCts == null)
+                return;
+
+            _mergeCts.Cancel();
 
             CancelButton.IsEnabled = false;
 
-            StatusTextBlock.Text =
-                Application.Current.FindResource("Canceling").ToString()!;
+            SetStatus("Canceling");
         }
 
     }

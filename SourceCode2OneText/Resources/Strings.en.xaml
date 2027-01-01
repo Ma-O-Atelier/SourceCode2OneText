@@ -49,6 +49,10 @@
     <!-- Input / Output Errors -->
     <sys:String x:Key="OutputSameAsSource">The output path is the same as a scanned source file.
 Please select a different output path.</sys:String>
+    <sys:String x:Key="OutputInsideInput">The output file must be outside the input folder.
+Please select an output path outside the input folder.</sys:String>
+    <sys:String x:Key="UnsafeOutputLink">The output path is a link or reparse point.
+For safety, please select another output path.</sys:String>
 
     <!-- File Scanning Messages -->
     <sys:String x:Key="PleaseSpecifyInputFolder">Please specify an input folder.</sys:String>
@@ -78,5 +82,39 @@ Do you want to overwrite it?</sys:String>
     <sys:String x:Key="MergeCanceledMessage">The merge operation was canceled.</sys:String>
     <sys:String x:Key="MergeErrorMessage">An error occurred while merging files.</sys:String>
     <sys:String x:Key="OutputLabel">Output:</sys:String>
+
+
+    <!-- Auto split -->
+    <sys:String x:Key="OutputFolder">Output Folder</sys:String>
+    <sys:String x:Key="OutputBaseName">File Name (no ext.)</sys:String>
+    <sys:String x:Key="SelectOutputFolder">Select Output Folder</sys:String>
+    <sys:String x:Key="AutoSplit">Auto Split</sys:String>
+    <sys:String x:Key="MaxOutputLines">Maximum Lines</sys:String>
+    <sys:String x:Key="MaxOutputSize">Maximum Size</sys:String>
+    <sys:String x:Key="LinesUnit">lines</sys:String>
+    <sys:String x:Key="SplitLimitPerFileHint">Limit per output file (including headers and blank lines).</sys:String>
+    <sys:String x:Key="OutputNameExample">Output example:</sys:String>
+    <sys:String x:Key="SpecifyOutputFolder">Please specify an output folder.</sys:String>
+    <sys:String x:Key="InvalidOutputName">Enter a valid file name without the output extension.</sys:String>
+    <sys:String x:Key="InvalidSplitLimits">Enter integer limits: 12–10,000,000 lines and 1–1,048,576 KiB.</sys:String>
+    <sys:String x:Key="PlanningSplit">Planning output parts...</sys:String>
+    <sys:String x:Key="PublishingSplit">Finalizing output files...</sys:String>
+    <sys:String x:Key="SplitOverwriteConfirm">{0} existing output file(s) would be overwritten:</sys:String>
+    <sys:String x:Key="SplitStaleWarning">{0} existing numbered file(s) are not in this export. They will not be deleted.</sys:String>
+    <sys:String x:Key="SplitContinueQuestion">Do you want to continue?</sys:String>
+    <sys:String x:Key="SplitOutputCount">Output files: {0}</sys:String>
+    <sys:String x:Key="SplitBackupRemaining">These backup files could not be removed. Please check them:</sys:String>
+    <sys:String x:Key="SplitLineTooLarge" xml:space="preserve">A source line and its required headers exceed the output limit.
+
+File: {0}
+Source line: {1}
+Line size: at least {2:N0} bytes
+Maximum size: {3:N0} bytes
+
+Increase the size limit or exclude the containing folder. Lines are never split mid-line.</sys:String>
+    <sys:String x:Key="SplitMetadataTooLarge">The headers or file information cannot fit within the selected limits. Increase the line or size limit.</sys:String>
+    <sys:String x:Key="SplitLimitChanged">The written content does not match the plan or exceeds the limits. Please scan again.</sys:String>
+    <sys:String x:Key="SourceChanged">A source file may have changed after the split plan was prepared. Please scan again.</sys:String>
+    <sys:String x:Key="OutputChanged">An output file was created or changed after confirmation. Please run the operation again.</sys:String>
 
 </ResourceDictionary>
