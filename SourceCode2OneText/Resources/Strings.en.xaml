@@ -1,0 +1,82 @@
+﻿<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+
+    <!-- Application -->
+    <sys:String x:Key="AppTitle">SourceCode2OneText</sys:String>
+    <sys:String x:Key="InputOutput">Input / Output</sys:String>
+    <sys:String x:Key="Ready">Ready</sys:String>
+
+    <!-- Path Settings -->
+    <sys:String x:Key="InputFolder">Input Folder</sys:String>
+    <sys:String x:Key="OutputFile">Output File</sys:String>
+    <sys:String x:Key="Browse">Browse...</sys:String>
+
+    <!-- Folder Exclusions -->
+    <sys:String x:Key="FolderExclusion">Excluded Folders</sys:String>
+    <sys:String x:Key="Default">Default</sys:String>
+    <sys:String x:Key="SelectAll">Select All</sys:String>
+    <sys:String x:Key="ClearAll">Clear All</sys:String>
+    <sys:String x:Key="CustomExclusions">Custom Exclusions (Enter folder names separated by commas)</sys:String>
+
+    <!-- Language -->
+    <sys:String x:Key="AppLanguage">Language</sys:String>
+    <sys:String x:Key="Japanese">日本語</sys:String>
+    <sys:String x:Key="English">English</sys:String>
+
+    <!-- Execution -->
+    <sys:String x:Key="Start">Start</sys:String>
+    <sys:String x:Key="Cancel">Cancel</sys:String>
+    <sys:String x:Key="Progress">Progress</sys:String>
+    <sys:String x:Key="Status">Status</sys:String>
+    <sys:String x:Key="ScanFiles">Scan Files</sys:String>
+    <sys:String x:Key="FoundFiles">Files Found</sys:String>
+
+    <!-- File List -->
+    <sys:String x:Key="FileHeader">File</sys:String>
+    <sys:String x:Key="TypeHeader">Type</sys:String>
+    <sys:String x:Key="TextFiles">Text Files</sys:String>
+    <sys:String x:Key="BinaryFiles">Binary Files</sys:String>
+    <sys:String x:Key="FileTypeText">Text</sys:String>
+    <sys:String x:Key="FileTypeBinary">Binary</sys:String>
+
+    <!-- Encoding -->
+    <sys:String x:Key="Encoding">Encoding</sys:String>
+    <sys:String x:Key="FileTypeNotApplicable">N/A</sys:String>
+    <sys:String x:Key="UnknownEncoding">Unknown</sys:String>
+
+    <!-- Input / Output Errors -->
+    <sys:String x:Key="OutputSameAsSource">The output path is the same as a scanned source file.
+Please select a different output path.</sys:String>
+
+    <!-- File Scanning Messages -->
+    <sys:String x:Key="PleaseSpecifyInputFolder">Please specify an input folder.</sys:String>
+    <sys:String x:Key="InputFolderNotExist">The input folder does not exist.</sys:String>
+    <sys:String x:Key="Scanning">Scanning and detecting files...</sys:String>
+    <sys:String x:Key="ScanCompleted">Scan and detection completed</sys:String>
+    <sys:String x:Key="NoFilesFound">No files were found.</sys:String>
+    <sys:String x:Key="ScanError">Scan error</sys:String>
+    <sys:String x:Key="ScanErrorMessage">An error occurred while scanning or detecting files.</sys:String>
+
+    <!-- Merge Messages -->
+    <sys:String x:Key="InvalidInputFolder">Please specify a valid input folder.</sys:String>
+    <sys:String x:Key="SpecifyOutputFile">Please specify an output file.</sys:String>
+    <sys:String x:Key="OutputFolderNotExist">The output folder does not exist.</sys:String>
+    <sys:String x:Key="InvalidOutputPath">The output path is invalid.</sys:String>
+    <sys:String x:Key="ScanBeforeMerge">Please scan the files first.</sys:String>
+    <sys:String x:Key="UnknownEncodingFile">A text file has an unknown encoding.</sys:String>
+    <sys:String x:Key="OperationCanceledMessage">The operation will be canceled.</sys:String>
+    <sys:String x:Key="OverwriteConfirm">The output file already exists.
+Do you want to overwrite it?</sys:String>
+    <sys:String x:Key="Merging">Merging files...</sys:String>
+    <sys:String x:Key="MergeCompleted">Merge completed</sys:String>
+    <sys:String x:Key="MergeCanceled">Merge canceled</sys:String>
+    <sys:String x:Key="MergeError">Merge error</sys:String>
+    <sys:String x:Key="Canceling">Canceling...</sys:String>
+    <sys:String x:Key="MergeSuccessMessage">File merging completed.</sys:String>
+    <sys:String x:Key="MergeCanceledMessage">The merge operation was canceled.</sys:String>
+    <sys:String x:Key="MergeErrorMessage">An error occurred while merging files.</sys:String>
+    <sys:String x:Key="OutputLabel">Output:</sys:String>
+
+</ResourceDictionary>

@@ -1,0 +1,340 @@
+﻿<Window x:Class="SourceCode2OneText.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="{DynamicResource AppTitle}"
+        Height="850"
+        Width="850"
+        MinHeight="600"
+        MinWidth="700"
+        WindowStartupLocation="CenterScreen">
+
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- 言語設定 -->
+        <DockPanel Grid.Row="0" Margin="0,0,0,20">
+            <TextBlock Text="{DynamicResource AppLanguage}"
+                       VerticalAlignment="Center"
+                       Margin="0,0,12,0"/>
+
+            <ComboBox x:Name="LanguageComboBox"
+                      Width="130"
+                      SelectedValuePath="Tag"
+                      SelectionChanged="LanguageComboBox_SelectionChanged">
+                <ComboBoxItem Content="{DynamicResource Japanese}"
+                              Tag="ja"/>
+                <ComboBoxItem Content="{DynamicResource English}"
+                              Tag="en"/>
+            </ComboBox>
+        </DockPanel>
+
+        <!-- 入力・出力パス -->
+        <GroupBox Grid.Row="1"
+                  Header="{DynamicResource InputOutput}"                  
+                  Padding="12"
+                  Margin="0,0,0,15">
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="100" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="120" />
+                </Grid.ColumnDefinitions>
+                
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <TextBlock Grid.Row="0"
+                           Grid.Column="0"
+                           Text="{DynamicResource InputFolder}"
+                           VerticalAlignment="Center"
+                           Margin="0,5"/>
+
+                <TextBox x:Name="InputFolderTextBox"
+                         Grid.Row="0"
+                         Grid.Column="1"
+                         Margin="5"
+                         VerticalContentAlignment="Center"/>
+
+                <Button Grid.Row="0"
+                        Grid.Column="2"
+                        Content="{DynamicResource Browse}"
+                        Margin="5"
+                        Click="BrowseInputFolder_Click"/>
+
+                <TextBlock Grid.Row="1"
+                           Grid.Column="0"
+                           Text="{DynamicResource OutputFile}"
+                           VerticalAlignment="Center"
+                           Margin="0,5"/>
+
+                <TextBox x:Name="OutputFileTextBox"
+                         Grid.Row="1"
+                         Grid.Column="1"
+                         Margin="5"
+                         VerticalContentAlignment="Center"/>
+
+                <Button Grid.Row="1"
+                        Grid.Column="2"
+                        Content="{DynamicResource Browse}"
+                        Margin="5"
+                        Click="BrowseOutputFile_Click"/>
+                
+            </Grid>
+        </GroupBox>
+
+        <!-- 除外フォルダ設定 -->
+        <GroupBox Grid.Row="2"
+                  Header="{DynamicResource FolderExclusion}"
+                  Padding="12"
+                  Margin="0,0,0,15">
+
+            <StackPanel>
+                <WrapPanel Margin="0,0,0,10">
+                    <Button Content="{DynamicResource Default}"
+                            Click="DefaultExclusions_Click"
+                            Padding="12,5"
+                            Margin="0,0,8,0"/>
+
+                    <Button Content="{DynamicResource SelectAll}"
+                            Click="SelectAllExclusions_Click"
+                            Padding="12,5"
+                            Margin="0,0,8,0"/>
+
+                    <Button Content="{DynamicResource ClearAll}"
+                            Click="ClearAllExclusions_Click"
+                            Padding="12,5"/>
+                </WrapPanel>
+
+                <UniformGrid Columns="4" Margin="0,0,0,10">
+                    <CheckBox x:Name="BinCheckBox"
+                              Content="bin"
+                              Checked="PresetCheckBox_Changed"
+                              Unchecked="PresetCheckBox_Changed"
+                              Margin="5"/>
+
+                    <CheckBox x:Name="ObjCheckBox"
+                              Content="obj"
+                              Checked="PresetCheckBox_Changed"
+                              Unchecked="PresetCheckBox_Changed"
+                              Margin="5"/>
+
+                    <CheckBox x:Name="VsCheckBox"
+                              Content=".vs"
+                              Checked="PresetCheckBox_Changed"
+                              Unchecked="PresetCheckBox_Changed"
+                              Margin="5"/>
+
+                    <CheckBox x:Name="GitCheckBox"
+                              Content=".git"
+                              Checked="PresetCheckBox_Changed"
+                              Unchecked="PresetCheckBox_Changed"
+                              Margin="5"/>
+
+                    <CheckBox x:Name="PackagesCheckBox"
+                              Content="packages"
+                              Checked="PresetCheckBox_Changed"
+                              Unchecked="PresetCheckBox_Changed"
+                              Margin="5"/>
+
+                    <CheckBox x:Name="NodeModulesCheckBox"
+                              Content="node_modules"
+                              Checked="PresetCheckBox_Changed"
+                              Unchecked="PresetCheckBox_Changed"
+                              Margin="5"/>
+
+                    <CheckBox x:Name="PycacheCheckBox"
+                              Content="__pycache__"
+                              Checked="PresetCheckBox_Changed"
+                              Unchecked="PresetCheckBox_Changed"
+                              Margin="5"/>
+
+                    <CheckBox x:Name="VenvCheckBox"
+                              Content=".venv"
+                              Checked="PresetCheckBox_Changed"
+                              Unchecked="PresetCheckBox_Changed"
+                              Margin="5"/>
+                </UniformGrid>
+
+                <TextBlock Text="{DynamicResource CustomExclusions}"
+                           Margin="0,5"/>
+
+                <TextBox x:Name="CustomExclusionsTextBox"
+                         MinHeight="28"
+                         Padding="5"
+                         TextWrapping="Wrap"
+                         AcceptsReturn="True"
+                         VerticalScrollBarVisibility="Auto"
+                         LostFocus="CustomExclusionsTextBox_LostFocus"/>
+            </StackPanel>
+        </GroupBox>
+
+        <!-- 今後の処理表示領域 -->
+        <GroupBox Grid.Row="3"
+          Header="{DynamicResource Status}"
+          Padding="12">
+
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <TextBlock Grid.Row="0"
+                   Text="{DynamicResource Progress}"
+                   Margin="0,0,0,8"/>
+
+                <ProgressBar x:Name="ProgressBar"
+                     Grid.Row="1"
+                     Height="18"
+                     Minimum="0"
+                     Maximum="100"
+                     Value="0"/>
+
+                <!-- 検出数 -->
+                <WrapPanel Grid.Row="2"
+                   Margin="0,10,0,8">
+
+                    <TextBlock Text="{DynamicResource FoundFiles}"
+                       VerticalAlignment="Center"/>
+
+                    <TextBlock x:Name="FileCountTextBlock"
+                       Text="0"
+                       FontWeight="Bold"
+                       Margin="5,0,20,0"
+                       VerticalAlignment="Center"/>
+
+                    <TextBlock Text="{DynamicResource TextFiles}"
+                       VerticalAlignment="Center"/>
+
+                    <TextBlock x:Name="TextFileCountTextBlock"
+                       Text="0"
+                       FontWeight="Bold"
+                       Margin="5,0,20,0"
+                       VerticalAlignment="Center"/>
+
+                    <TextBlock Text="{DynamicResource BinaryFiles}"
+                       VerticalAlignment="Center"/>
+
+                    <TextBlock x:Name="BinaryFileCountTextBlock"
+                       Text="0"
+                       FontWeight="Bold"
+                       Margin="5,0,0,0"
+                       VerticalAlignment="Center"/>
+                </WrapPanel>
+
+                <!-- 処理状況 -->
+                <TextBlock x:Name="StatusTextBlock"
+                           Grid.Row="3"
+                           Text="{DynamicResource Ready}"
+                           Margin="0,0,0,8"/>
+                
+                <!-- 一覧の見出し -->
+                <Border Grid.Row="4"
+                        Background="#303030"
+                        Padding="5">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="100" />
+                            <ColumnDefinition Width="120" />
+                        </Grid.ColumnDefinitions>
+
+                        <TextBlock Text="{DynamicResource FileHeader}"
+                                   Foreground="White"/>
+
+                        <TextBlock Grid.Column="1"
+                                   Text="{DynamicResource TypeHeader}"
+                                   Foreground="White"
+                                   HorizontalAlignment="Center"/>
+                        
+                        <TextBlock
+                            Grid.Column="2"
+                            Text="{DynamicResource Encoding}"
+                            Foreground="White"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center" />
+                    </Grid>
+                </Border>
+
+                <!-- 検索結果 -->
+                <ListBox x:Name="FileListBox"
+                 Grid.Row="5"
+                 HorizontalContentAlignment="Stretch">
+
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Grid Margin="3">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="100" />
+                                    <ColumnDefinition Width="120" />
+                                </Grid.ColumnDefinitions>
+                                
+                                <TextBlock Text="{Binding RelativePath}"
+                                   TextTrimming="CharacterEllipsis"
+                                   VerticalAlignment="Center"/>
+
+                                <TextBlock Grid.Column="1"
+                                   Text="{Binding TypeLabel}"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center"/>
+
+                                <TextBlock
+                                    Grid.Column="2"
+                                    Text="{Binding EncodingLabel}"
+                                    Foreground="Black"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center" />
+                                
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+
+                </ListBox>
+            </Grid>
+        </GroupBox>
+
+        <!-- 実行ボタン -->
+        <StackPanel Grid.Row="4"
+            Orientation="Horizontal"
+            HorizontalAlignment="Right"
+            Margin="0,15,0,0">
+
+            <Button x:Name="ScanButton"
+            Content="{DynamicResource ScanFiles}"
+            Width="130"
+            Height="35"
+            Click="ScanFiles_Click"
+            Margin="0,0,10,0"/>
+
+            <Button x:Name="StartButton"
+            Content="{DynamicResource Start}"
+            Width="130"
+            Height="35"
+            IsEnabled="False"
+            Click="StartMerge_Click"
+            Margin="0,0,10,0"/>
+
+            <Button x:Name="CancelButton"
+            Content="{DynamicResource Cancel}"
+            Width="100"
+            Height="35"
+            IsEnabled="False"
+            Click="CancelMerge_Click"/>
+
+        </StackPanel>
+    </Grid>
+</Window>

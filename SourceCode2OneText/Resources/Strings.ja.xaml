@@ -1,0 +1,82 @@
+﻿<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+
+    <!-- アプリ共通 -->
+    <sys:String x:Key="AppTitle">SourceCode2OneText</sys:String>
+    <sys:String x:Key="InputOutput">入力・出力</sys:String>
+    <sys:String x:Key="Ready">準備完了</sys:String>
+
+    <!-- パス設定 -->
+    <sys:String x:Key="InputFolder">入力フォルダ</sys:String>
+    <sys:String x:Key="OutputFile">出力ファイル</sys:String>
+    <sys:String x:Key="Browse">参照...</sys:String>
+
+    <!-- 除外設定 -->
+    <sys:String x:Key="FolderExclusion">除外フォルダ</sys:String>
+    <sys:String x:Key="Default">デフォルト</sys:String>
+    <sys:String x:Key="SelectAll">すべて選択</sys:String>
+    <sys:String x:Key="ClearAll">すべて解除</sys:String>
+    <sys:String x:Key="CustomExclusions">カスタム除外（フォルダ名をカンマ区切りで入力）</sys:String>
+
+    <!-- 言語 -->
+    <sys:String x:Key="AppLanguage">表示言語</sys:String>
+    <sys:String x:Key="Japanese">日本語</sys:String>
+    <sys:String x:Key="English">English</sys:String>
+
+    <!-- 実行 -->
+    <sys:String x:Key="Start">結合開始</sys:String>
+    <sys:String x:Key="Cancel">キャンセル</sys:String>
+    <sys:String x:Key="Progress">進行状況</sys:String>
+    <sys:String x:Key="Status">ステータス</sys:String>
+    <sys:String x:Key="ScanFiles">ファイル検索</sys:String>
+    <sys:String x:Key="FoundFiles">検出ファイル数</sys:String>
+
+    <!-- ファイル一覧 -->
+    <sys:String x:Key="FileHeader">ファイル</sys:String>
+    <sys:String x:Key="TypeHeader">種別</sys:String>
+    <sys:String x:Key="TextFiles">テキストファイル</sys:String>
+    <sys:String x:Key="BinaryFiles">バイナリファイル</sys:String>
+    <sys:String x:Key="FileTypeText">テキスト</sys:String>
+    <sys:String x:Key="FileTypeBinary">バイナリ</sys:String>
+
+    <!-- 文字コード -->
+    <sys:String x:Key="Encoding">文字コード</sys:String>
+    <sys:String x:Key="FileTypeNotApplicable">対象外</sys:String>
+    <sys:String x:Key="UnknownEncoding">判定不能</sys:String>
+
+    <!-- 入出力エラー -->
+    <sys:String x:Key="OutputSameAsSource">出力先がスキャン済みの元ファイルと同じです。
+別の出力先を指定してください。</sys:String>
+
+    <!-- ファイル検索メッセージ -->
+    <sys:String x:Key="PleaseSpecifyInputFolder">入力フォルダを指定してください。</sys:String>
+    <sys:String x:Key="InputFolderNotExist">入力フォルダが存在しません。</sys:String>
+    <sys:String x:Key="Scanning">ファイルを検索・判定中...</sys:String>
+    <sys:String x:Key="ScanCompleted">検索・判定完了</sys:String>
+    <sys:String x:Key="NoFilesFound">対象となるファイルが見つかりませんでした。</sys:String>
+    <sys:String x:Key="ScanError">検索・判定エラー</sys:String>
+    <sys:String x:Key="ScanErrorMessage">ファイルの検索・判定中にエラーが発生しました。</sys:String>
+
+    <!-- 結合処理メッセージ -->
+    <sys:String x:Key="InvalidInputFolder">有効な入力フォルダを指定してください。</sys:String>
+    <sys:String x:Key="SpecifyOutputFile">出力ファイルを指定してください。</sys:String>
+    <sys:String x:Key="OutputFolderNotExist">出力先フォルダが存在しません。</sys:String>
+    <sys:String x:Key="InvalidOutputPath">出力先の指定が正しくありません。</sys:String>
+    <sys:String x:Key="ScanBeforeMerge">先にファイル検索を実行してください。</sys:String>
+    <sys:String x:Key="UnknownEncodingFile">文字コードを判定できないファイルがあります。</sys:String>
+    <sys:String x:Key="OperationCanceledMessage">処理を中止します。</sys:String>
+    <sys:String x:Key="OverwriteConfirm">出力ファイルが既に存在します。
+上書きしますか？</sys:String>
+    <sys:String x:Key="Merging">ファイルを結合中...</sys:String>
+    <sys:String x:Key="MergeCompleted">結合完了</sys:String>
+    <sys:String x:Key="MergeCanceled">結合をキャンセルしました</sys:String>
+    <sys:String x:Key="MergeError">結合エラー</sys:String>
+    <sys:String x:Key="Canceling">キャンセルしています...</sys:String>
+    <sys:String x:Key="MergeSuccessMessage">ファイルの結合が完了しました。</sys:String>
+    <sys:String x:Key="MergeCanceledMessage">結合処理をキャンセルしました。</sys:String>
+    <sys:String x:Key="MergeErrorMessage">ファイルの結合中にエラーが発生しました。</sys:String>
+    <sys:String x:Key="OutputLabel">出力先：</sys:String>
+
+</ResourceDictionary>
