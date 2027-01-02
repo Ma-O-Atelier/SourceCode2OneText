@@ -20,15 +20,24 @@
 - 結合処理中のキャンセル、日本語・英語の表示に対応
 - 設定ファイルを実行フォルダーに保存するポータブル構成
 
+### ダウンロード
+
+[最新版をダウンロード（GitHub Releases）](https://github.com/Ma-O-Atelier/SourceCode2OneText/releases/latest)
+
+1. リリースページの **Assets** から、`SourceCode2OneText_v1.0.0_win-x64.zip`（ファイル名のバージョン番号はリリースによって異なります）をダウンロードします。
+2. ZIP ファイルを任意のフォルダーに展開します。
+3. 展開先の `SourceCode2OneText.exe` を起動します。
+
+インストールや .NET ランタイムの別途導入は不要です。同梱の DLL やライセンス文書も実行ファイルと一緒に保管してください。
+
 ### 動作環境
 
-- Windows 11（動作確認済み）
+- Windows 11（x64、動作確認済み）
 - Windows 10（動作未確認）
+- 公式配布版：Windows x64 向けの自己完結型（.NET 10 Desktop Runtime 同梱）
 - フレームワーク依存の実行ファイルを利用する場合：対応するアーキテクチャの .NET 10 Desktop Runtime
 - ソースコードからビルドする場合：.NET 10 SDK、または Visual Studio 2026（.NET デスクトップ開発ワークロード）
 - 設定保存のため、アプリケーションの実行フォルダーへの書き込み権限が必要です。
-
-現在はソースコードを公開しており、実行ファイルの配布方法は正式リリース時に案内します。
 
 ### 使い方
 
@@ -110,7 +119,9 @@ dotnet build SourceCode2OneText.slnx -c Release
 
 ### ライセンス
 
-このプロジェクトは [MIT License](LICENSE) のもとで公開されています。
+このプロジェクトのソースコードは [MIT License](LICENSE) のもとで公開されています。
+
+公式配布版に同梱される .NET ランタイムなどのコンポーネントには、それぞれのライセンス条件が適用されます。配布 ZIP に含まれるライセンス文書をご確認ください。
 
 ---
 
@@ -132,15 +143,24 @@ It includes file contents and relative paths to make it easier to share source c
 - Supports cancellation during merging and a Japanese/English user interface
 - Portable settings stored in the application's directory
 
+### Download
+
+[Download the latest release (GitHub Releases)](https://github.com/Ma-O-Atelier/SourceCode2OneText/releases/latest)
+
+1. Download `SourceCode2OneText_v1.0.0_win-x64.zip` from the **Assets** section of the release page (the version number in the filename varies by release).
+2. Extract the ZIP file to a folder of your choice.
+3. Run `SourceCode2OneText.exe` from the extracted folder.
+
+No installation or separate .NET runtime installation is required. Keep the bundled DLLs and license documents together with the executable.
+
 ### System requirements
 
-- Windows 11 (tested)
+- Windows 11 (x64, tested)
 - Windows 10 (not tested)
+- Official release: self-contained Windows x64 build with the .NET 10 Desktop Runtime included
 - For framework-dependent builds: .NET 10 Desktop Runtime for the appropriate architecture
 - To build from source: .NET 10 SDK, or Visual Studio 2026 with the .NET desktop development workload
 - Write permission to the application directory is required to save settings.
-
-Source code is currently available. Executable distribution details will be provided with the official release.
 
 ### Usage
 
@@ -222,4 +242,6 @@ The project has no explicit references to additional third-party NuGet packages.
 
 ### License
 
-This project is licensed under the [MIT License](LICENSE).
+The source code of this project is licensed under the [MIT License](LICENSE).
+
+Components bundled with the official release, including the .NET runtime, are subject to their respective licenses. Please review the license documents included in the distribution ZIP.
